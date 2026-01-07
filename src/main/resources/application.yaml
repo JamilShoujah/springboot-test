@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: demo
+
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/SmoothPathInvesting?useSSL=false&serverTimezone=UTC
+    username: root
+    password: 'root1234'
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    database-platform: org.hibernate.dialect.MySQLDialect
