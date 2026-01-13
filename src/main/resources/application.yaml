@@ -1,11 +1,15 @@
+server:
+  port: 8080
+  address: 0.0.0.0
+
 spring:
   application:
     name: demo
 
   datasource:
-    url: jdbc:mysql://127.0.0.1:3306/SmoothPathInvesting?useSSL=false&serverTimezone=UTC
-    username: root
-    password: 'root1234'
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
 
   jpa:
     hibernate:
