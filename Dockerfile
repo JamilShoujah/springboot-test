@@ -1,21 +1,24 @@
-# Use Java 21
-FROM eclipse-temurin:21-jdk-alpine
-
-# Set working directory
+# STAGE 1: Build (The "Heavy" part)
+FROM eclipse-temurin:21-jdk-alpine AS build
 WORKDIR /app
 
-# Copy Maven files
+# Copy only what's needed for dependency download first (improves caching)
 COPY mvnw pom.xml ./
 COPY .mvn .mvn
+RUN ./mvnw dependency:go-offline
 
-# Copy source code
+# Copy source and build
 COPY src src
-
-# Build the app
 RUN ./mvnw clean package -DskipTests
 
-# Run the Spring Boot app
-CMD ["java", "-jar", "target/demo-0.0.1-SNAPSHOT.jar"]
+# STAGE 2: Run (The "Light" part)
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
 
-# Expose port
+# Only copy the finished JAR from the build stage
+COPY --from=build /app/target/*.jar app.jar
+
+# IMPORTANT: -Xmx400m limits Java to 400MB of RAM so it doesn't kill your VM
+ENTRYPOINT ["java", "-Xmx400m", "-Xms256m", "-jar", "app.jar"]
+
 EXPOSE 8080

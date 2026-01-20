@@ -4,11 +4,12 @@ services:
   mysql:
     image: mysql:8.0
     container_name: demo-mysql
+    # --performance_schema=OFF saves about 200MB of RAM
+    command: --default-authentication-plugin=mysql_native_password --performance_schema=OFF
     environment:
       MYSQL_ROOT_PASSWORD: root1234
       MYSQL_DATABASE: SmoothPathInvesting
       MYSQL_ROOT_HOST: '%'
-    command: --default-authentication-plugin=mysql_native_password
     ports:
       - '3306:3306'
     networks:
@@ -18,6 +19,10 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 400M
     volumes:
       - mysql-data:/var/lib/mysql
 
@@ -27,9 +32,14 @@ services:
     ports:
       - '8080:8080'
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/SmoothPathInvesting?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      # Use the container name 'demo-mysql' for the JDBC URL
+      SPRING_DATASOURCE_URL: jdbc:mysql://demo-mysql:3306/SmoothPathInvesting?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: root1234
+    deploy:
+      resources:
+        limits:
+          memory: 500M
     depends_on:
       mysql:
         condition: service_healthy
